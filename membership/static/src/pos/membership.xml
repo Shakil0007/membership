@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="membership.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//SelectPartnerButton" position="after">
+            <button t-if="this.pos.hasMembership" type="button" class="o_membership_button btn btn-lg lh-lg text-nowrap"
+                    t-att-class="this.pos.getMembershipGuest() ? 'btn-primary' : 'btn-secondary'"
+                    t-on-click="() => this.pos.openMembership()">
+                <i class="oi me-1" data-icon="qr_code_scanner" aria-hidden="true"/>Membership
+            </button>
+        </xpath>
+    </t>
+    <t t-name="membership.PaymentScreenButtons" t-inherit="point_of_sale.PaymentScreenButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-buttons')]" position="inside">
+            <button t-if="this.pos.hasMembership" type="button" class="o_membership_button btn btn-lg lh-lg w-100"
+                    t-att-class="this.pos.getMembershipGuest(this.currentOrder) ? 'btn-primary' : 'btn-secondary'"
+                    t-on-click="() => this.pos.openMembership()">
+                <i class="oi me-2" data-icon="qr_code_scanner" aria-hidden="true"/>Scan Membership
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="membership.MembershipPopup">
+        <Dialog title="'Membership'" size="'md'" footer="false">
+            <div class="o_membership_popup">
+                <t t-if="this.state.guest">
+                    <t t-set="guest" t-value="this.state.guest"/>
+                    <div t-attf-class="guest {{guest.level}}">
+                        <img t-att-src="guest.photo" alt=""/>
+                        <div>
+                            <h2 t-out="guest.name"/>
+                            <span><t t-out="guest.level_name"/>, <t t-out="guest.code_short"/></span>
+                        </div>
+                    </div>
+                    <p t-if="guest.discount" class="discount">Member price: <t t-out="guest.discount"/>% off this order</p>
+                    <p t-if="guest.visits" t-out="guest.visits"/>
+                    <ul>
+                        <li t-foreach="guest.wallets" t-as="wallet" t-key="wallet.key">
+                            <div><strong t-out="wallet.name"/><small>Balance <t t-out="this.points(wallet.balance)"/></small></div>
+                            <div class="can">
+                                <t t-if="wallet.available"><strong t-out="this.points(wallet.available)"/><small>can be used now</small></t>
+                                <small t-else="" t-out="wallet.reason"/>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary btn-lg flex-grow-1" t-on-click="() => this.props.close()">Continue</button>
+                        <button type="button" class="btn btn-secondary btn-lg" t-on-click="() => this.another()">Another guest</button>
+                    </div>
+                </t>
+                <t t-else="">
+                    <form t-on-submit.prevent="() => this.find()">
+                        <label for="pp_pos">Scan the card, or type a name or phone number</label>
+                        <div class="input-group input-group-lg">
+                            <input id="pp_pos" class="form-control" autocomplete="off" t-ref="this.input" t-model.proxy="this.state.term"/>
+                            <button type="submit" class="btn btn-primary" t-att-disabled="this.state.busy">Find</button>
+                        </div>
+                    </form>
+                    <button type="button" class="btn btn-secondary btn-lg w-100 mt-2" t-on-click="() => this.camera()">
+                        <i class="oi me-2" data-icon="photo_camera" aria-hidden="true"/>Scan with the camera
+                    </button>
+                    <p t-if="this.state.message" class="alert alert-danger mt-3" role="alert" t-out="this.state.message"/>
+                    <p t-if="this.state.rows and !this.state.rows.length" class="mt-3">No guest found.</p>
+                    <button t-foreach="this.state.rows || []" t-as="row" t-key="row.partner_id" type="button"
+                            class="btn btn-secondary btn-lg w-100 mt-2 text-start"
+                            t-on-click="() => this.use({ partner_id: row.partner_id })">
+                        <strong t-out="row.name"/> <span class="text-muted"><t t-out="row.phone"/> <t t-out="row.level"/></span>
+                    </button>
+                </t>
+            </div>
+        </Dialog>
+    </t>
+</templates>

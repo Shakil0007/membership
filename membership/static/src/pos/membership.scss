@@ -1,0 +1,33 @@
+.o_membership_popup {
+    font-size: 17px;
+
+    .guest {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        border-radius: 14px;
+        background: #3a2a5c;
+        color: #fff1e8;
+
+        &.black { background: #17161a; color: #f3d28a; }
+        &.ascend { background: #0e4a45; color: #e9f7d8; }
+        img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+        h2 { margin: 0; font-size: 24px; color: inherit; overflow-wrap: anywhere; }
+    }
+    .discount { font-weight: 600; color: #146b4c; }
+    p { margin-bottom: 8px; }
+    ul { margin: 12px 0 20px; padding: 0; list-style: none; }
+    li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+        border-top: 1px solid rgba(0, 0, 0, .12);
+    }
+    .can { text-align: right; strong { font-size: 22px; line-height: 1.2; } }
+    strong, small { display: block; }
+    button strong { display: inline; }
+    small { color: #5d5d66; }
+}

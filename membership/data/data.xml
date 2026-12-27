@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_deposit" model="ir.sequence">
+        <field name="name">Membership Deposit</field>
+        <field name="code">membership.deposit</field>
+        <field name="prefix">PD/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="cron_daily" model="ir.cron">
+        <field name="name">Membership: end memberships and earn fees</field>
+        <field name="model_id" ref="model_membership_subscription"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_daily()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

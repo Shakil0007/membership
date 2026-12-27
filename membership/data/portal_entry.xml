@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="portal_entry_membership" model="portal.entry">
+        <field name="name">Membership card</field>
+        <field name="description">Your QR code, points and history</field>
+        <field name="url">/my/membership</field>
+        <field name="category">client_category</field>
+        <field name="sequence">5</field>
+    </record>
+</odoo>

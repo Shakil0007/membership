@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="membership.Gate">
+        <div class="o_membership_gate" t-att-class="{ yes: this.state.result and this.state.result.allowed, no: this.state.result and !this.state.result.allowed }">
+            <div class="bar">
+                <label for="pp_door">Entrance</label>
+                <select id="pp_door" t-on-change="(ev) => this.chooseDoor(ev.target.value)">
+                    <option t-foreach="this.state.doors" t-as="door" t-key="door.id" t-att-value="door.id" t-att-selected="door.id === this.state.door">
+                        <t t-out="door.name"/><t t-if="door.floor">, <t t-out="door.floor"/></t>
+                    </option>
+                </select>
+                <button type="button" t-on-click="() => this.toggleVoice()" t-att-aria-pressed="this.state.voice ? 'true' : 'false'">
+                    <t t-out="this.state.voice ? 'Voice on' : 'Voice off'"/>
+                </button>
+            </div>
+
+            <div class="middle" aria-live="assertive">
+                <t t-if="this.state.result">
+                    <img t-if="this.state.result.photo" t-att-src="this.state.result.photo" alt=""/>
+                    <p class="answer" t-out="this.state.result.allowed ? 'You may enter' : 'Stop'"/>
+                    <h1 t-out="this.state.result.title"/>
+                    <p t-out="this.state.result.reason"/>
+                    <p t-if="this.state.result.name and !this.state.result.allowed" t-out="this.state.result.name"/>
+                    <p t-if="this.state.result.plan" class="plan">
+                        <t t-out="this.state.result.plan"/>, <t t-out="this.number(this.state.result.points)"/> points
+                    </p>
+                </t>
+                <t t-elif="!this.state.doors.length">
+                    <h1>No entrance yet</h1>
+                    <p>A manager can add one in Configuration, Entrances and Floors.</p>
+                </t>
+                <t t-else="">
+                    <h1>Please scan your card</h1>
+                    <p>Hold the QR code in front of the scanner.</p>
+                    <button type="button" class="camera" t-on-click="() => this.scan()">Use the camera</button>
+                    <form t-on-submit.prevent="() => this.submitTyped()">
+                        <input type="text" aria-label="Type the card code" placeholder="Or type the card code" autocomplete="off" t-model.proxy="this.state.typed"/>
+                        <button type="submit">Check</button>
+                    </form>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

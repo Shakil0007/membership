@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="membership.Desk">
+        <div class="o_membership_desk">
+            <aside>
+                <div class="o_membership_find">
+                    <label for="membership_search">Find a guest</label>
+                    <div class="input-group">
+                        <input id="membership_search" type="text" class="form-control form-control-lg" autocomplete="off"
+                               placeholder="Phone, name or scan the card"
+                               t-ref="this.searchRef" t-att-value="this.state.term"
+                               t-on-input="(ev) => this.find(ev.target.value)"/>
+                        <button type="button" class="btn btn-secondary" title="Scan with the camera" t-on-click="() => this.scan()">
+                            <i class="oi" data-icon="qr_code_scanner"/>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg w-100 mt-2" t-on-click="() => this.newGuest()">New guest</button>
+                </div>
+                <h3 t-out="this.state.rows ? 'Results' : 'Recent guests'"/>
+                <p t-if="!this.rows.length" class="text-muted px-3">
+                    <t t-if="this.state.rows">No guest found. Check the number, or add a new guest.</t>
+                    <t t-else="">Guests you add will show here.</t>
+                </p>
+                <ul>
+                    <li t-foreach="this.rows" t-as="row" t-key="row.id">
+                        <button type="button" t-att-class="{ active: this.state.guest and this.state.guest.id === row.id }"
+                                t-on-click="() => this.open(row.id)">
+                            <span class="name" t-out="row.name"/>
+                            <span class="points" t-out="this.number(row.points)"/>
+                            <span class="phone" t-out="row.phone"/>
+                            <span t-attf-class="level {{row.level}}" t-out="row.ready ? 'Ready for Ascend' : row.level_name"/>
+                        </button>
+                    </li>
+                </ul>
+            </aside>
+
+            <section class="o_membership_main">
+                <div t-if="!this.state.info.ready" class="alert alert-warning" role="alert">
+                    Membership still needs its accounts and payment methods. A manager can open Configuration, Settings and press Run Setup.
+                </div>
+
+                <!-- New guest -->
+                <form t-if="this.state.form === 'new'" class="o_membership_panel" t-on-submit.prevent="() => this.createGuest()">
+                    <h2>New guest</h2>
+                    <label for="pp_name">Full name</label>
+                    <input id="pp_name" class="form-control form-control-lg" t-model.proxy="this.state.values.name" required="1"/>
+                    <label for="pp_phone">Phone number</label>
+                    <input id="pp_phone" class="form-control form-control-lg" type="tel" t-model.proxy="this.state.values.phone" required="1"/>
+                    <label for="pp_email">Email (optional)</label>
+                    <input id="pp_email" class="form-control form-control-lg" type="email" t-model.proxy="this.state.values.email"/>
+                    <div class="o_membership_actions">
+                        <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="this.state.busy">Create card</button>
+                        <button type="button" class="btn btn-secondary btn-lg" t-on-click="() => { this.state.form = null; }">Cancel</button>
+                    </div>
+                </form>
+
+                <div t-elif="!this.state.guest" class="o_membership_empty">
+                    <h2>Scan a card or find a guest</h2>
+                    <p>A USB scanner works right away, there is no need to click anywhere first.</p>
+                </div>
+
+                <t t-else="">
+                    <t t-set="guest" t-value="this.state.guest"/>
+                    <header>
+                        <div>
+                            <h1 t-out="guest.name"/>
+                            <p>
+                                <t t-out="guest.phone"/>
+                                <t t-if="guest.until">. Ascend member until <t t-out="guest.until"/></t>
+                            </p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" t-on-click="() => this.openGuest()">All details</button>
+                    </header>
+                    <div t-if="guest.blocked" class="alert alert-danger" role="alert">This card is blocked. Only a manager can unblock it.</div>
+
+                    <div class="o_membership_top">
+                        <div class="o_membership_cards">
+                            <div t-out="this.svg(guest.front)"/>
+                            <div t-out="this.svg(guest.back)"/>
+                        </div>
+                        <div class="o_membership_cardlinks">
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.copyLink()">Copy card link</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.openCard()">Open card page</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.printCard()">Print card</button>
+                        </div>
+                    </div>
+
+                    <dl class="o_membership_wallets">
+                        <div t-foreach="guest.wallets" t-as="wallet" t-key="wallet.key" t-att-class="{ empty: !wallet.points }">
+                            <dt t-out="wallet.name"/>
+                            <dd t-out="this.number(wallet.points)"/>
+                            <span t-if="wallet.key === 'black' and guest.black_state !== 'none'" t-out="guest.visit_text"/>
+                            <span t-elif="wallet.key === 'regular'">1 taka = 1 point</span>
+                        </div>
+                    </dl>
+
+                    <!-- What do you want to do? -->
+                    <div t-if="!this.state.form and !guest.blocked" class="o_membership_choices">
+                        <button t-if="guest.ready" type="button" class="highlight" t-on-click="() => this.show('ascend')">
+                            <strong>Activate Ascend</strong>
+                            <span>Black Card finished. Choose 1, 3 or 5 years.</span>
+                        </button>
+                        <button t-if="guest.black_state === 'none' and guest.level !== 'ascend'" type="button" t-on-click="() => this.show('black')">
+                            <strong>Sell a Black Card</strong>
+                            <span><t t-out="this.money(this.state.info.black.price)"/> gives <t t-out="this.number(this.state.info.black.points)"/> points</span>
+                        </button>
+                        <button type="button" t-on-click="() => this.show('regular')">
+                            <strong>Regular deposit</strong>
+                            <span>Any amount, 1 taka = 1 point</span>
+                        </button>
+                        <button t-if="!guest.ready and guest.level !== 'ascend'" type="button" t-on-click="() => this.show('ascend')">
+                            <strong>Sell Ascend</strong>
+                            <span>Without a Black Card first</span>
+                        </button>
+                    </div>
+
+                    <form t-if="this.state.form" class="o_membership_panel" t-on-submit.prevent="() => this.receive()">
+                        <h2 t-if="this.state.form === 'black'">Black Card</h2>
+                        <h2 t-elif="this.state.form === 'ascend'">Ascend membership</h2>
+                        <h2 t-else="">Regular deposit</h2>
+
+                        <p t-if="this.state.form === 'black'">
+                            <t t-out="this.number(this.state.info.black.points)"/> points for <t t-out="this.state.info.black.visits"/> visits,
+                            up to <t t-out="this.number(this.state.info.black.limit)"/> points on each visit.
+                        </p>
+
+                        <fieldset t-if="this.state.form === 'ascend'">
+                            <legend>For how long?</legend>
+                            <div class="o_membership_options">
+                                <button t-foreach="this.state.info.terms" t-as="term" t-key="term.id" type="button"
+                                        t-att-class="{ active: this.state.values.term === term.id }"
+                                        t-att-aria-pressed="this.state.values.term === term.id ? 'true' : 'false'"
+                                        t-on-click="() => { this.state.values.term = term.id; }">
+                                    <strong t-out="term.name"/>
+                                    <span t-out="this.money(term.price)"/>
+                                </button>
+                            </div>
+                        </fieldset>
+
+                        <t t-if="this.state.form === 'regular'">
+                            <label for="pp_amount">Taka received</label>
+                            <input id="pp_amount" class="form-control form-control-lg" inputmode="decimal" autocomplete="off" t-model.proxy="this.state.values.amount"/>
+                            <div class="o_membership_quick">
+                                <button t-foreach="this.quickAmounts" t-as="quick" t-key="quick" type="button" class="btn btn-secondary"
+                                        t-on-click="() => this.setAmount(quick)" t-out="this.number(quick)"/>
+                            </div>
+                        </t>
+
+                        <fieldset>
+                            <legend>How did the guest pay?</legend>
+                            <div class="o_membership_options">
+                                <button t-foreach="this.state.info.journals" t-as="journal" t-key="journal.id" type="button"
+                                        t-att-class="{ active: this.state.values.journal === journal.id }"
+                                        t-att-aria-pressed="this.state.values.journal === journal.id ? 'true' : 'false'"
+                                        t-on-click="() => { this.state.values.journal = journal.id; }">
+                                    <strong t-out="journal.name"/>
+                                </button>
+                            </div>
+                        </fieldset>
+                        <label for="pp_ref">Payment reference (optional)</label>
+                        <input id="pp_ref" class="form-control" placeholder="Card slip or transfer number" t-model.proxy="this.state.values.reference"/>
+
+                        <p class="o_membership_result">
+                            The guest pays <strong t-out="this.money(this.summary.pay)"/> and gets <strong><t t-out="this.number(this.summary.points)"/> points</strong>.
+                            <t t-if="this.state.form === 'ascend' and guest.carry"> This includes <t t-out="this.number(guest.carry)"/> points from the Black Card.</t>
+                        </p>
+                        <div class="o_membership_actions">
+                            <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="!this.canReceive">Receive payment</button>
+                            <button type="button" class="btn btn-secondary btn-lg" t-on-click="() => { this.state.form = null; }">Cancel</button>
+                        </div>
+                    </form>
+
+                    <section t-if="guest.history.length" class="o_membership_history">
+                        <h2>Latest activity</h2>
+                        <table>
+                            <tr t-foreach="guest.history" t-as="line" t-key="line.id">
+                                <td t-out="line.date"/>
+                                <td t-out="line.kind"/>
+                                <td t-out="line.wallet"/>
+                                <td t-out="line.where"/>
+                                <td t-att-class="{ plus: line.points > 0 }"><t t-if="line.points > 0">+</t><t t-out="this.number(line.points)"/></td>
+                            </tr>
+                        </table>
+                    </section>
+                </t>
+            </section>
+        </div>
+    </t>
+</templates>

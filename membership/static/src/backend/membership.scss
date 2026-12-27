@@ -1,0 +1,224 @@
+$pp-ink: #14302d;
+$pp-brass: #b98a3a;
+$pp-line: rgba(#14302d, .14);
+
+.o_membership_svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(#000, .22);
+}
+
+.o_membership_cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+    gap: 20px;
+}
+.o_form_view .o_membership_cards {
+    margin: 16px 0 24px;
+}
+
+.o_membership_desk {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    height: 100%;
+    overflow: hidden;
+    background: $o-view-background-color;
+
+    h1 { font-size: 28px; font-weight: 600; margin: 0; }
+    h2 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+    h3 { font-size: 14px; font-weight: 600; margin: 0; padding: 16px 16px 8px; color: $text-muted; }
+    label, legend { display: block; margin: 16px 0 6px; font-size: 15px; font-weight: 600; float: none; }
+    fieldset { margin: 20px 0 0; padding: 0; border: 0; legend { margin-top: 0; } }
+
+    aside {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        border-right: 1px solid $pp-line;
+        background: $o-gray-100;
+
+        ul { margin: 0; padding: 0; list-style: none; }
+        li button {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2px 12px;
+            width: 100%;
+            padding: 12px 16px;
+            border: 0;
+            border-bottom: 1px solid $pp-line;
+            background: none;
+            color: inherit;
+            text-align: left;
+
+            &:hover { background: rgba($pp-ink, .05); }
+            &.active { background: $o-view-background-color; box-shadow: inset 4px 0 0 $pp-brass; }
+        }
+        .name { font-weight: 600; overflow-wrap: anywhere; }
+        .points { text-align: right; font-variant-numeric: tabular-nums; }
+        .phone { color: $text-muted; }
+        .level { text-align: right; font-size: 13px; color: $text-muted; }
+        .level.ascend { color: #1c7a68; }
+        .level.black { color: #8a6117; }
+    }
+
+    .o_membership_find {
+        padding: 16px;
+        label { margin-top: 0; }
+    }
+
+    .o_membership_main {
+        overflow: auto;
+        padding: 24px 32px 64px;
+
+        > header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+            p { margin: 2px 0 0; color: $text-muted; }
+        }
+    }
+
+    .o_membership_empty {
+        display: grid;
+        place-content: center;
+        min-height: 60vh;
+        text-align: center;
+        p { color: $text-muted; }
+    }
+
+    .o_membership_cardlinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .o_membership_wallets {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 24px 0;
+        border: 1px solid $pp-line;
+        border-radius: 12px;
+
+        > div {
+            flex: 1 1 180px;
+            padding: 14px 20px;
+            & + div { border-left: 1px solid $pp-line; }
+            &.empty dd { color: $text-muted; }
+        }
+        dt { font-weight: 600; }
+        dd { margin: 0; font-size: 30px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        span { color: $text-muted; font-size: 14px; }
+    }
+
+    .o_membership_choices, .o_membership_options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+
+        button {
+            padding: 16px 18px;
+            border: 1px solid rgba($pp-ink, .3);
+            border-radius: 12px;
+            background: $o-view-background-color;
+            color: inherit;
+            text-align: left;
+
+            strong { display: block; font-size: 17px; }
+            span { color: $text-muted; }
+            &:hover { border-color: $pp-ink; background: rgba($pp-ink, .04); }
+            &.active { border-color: $pp-ink; box-shadow: inset 0 0 0 1px $pp-ink; background: rgba($pp-ink, .06); }
+            &.highlight { border-color: $pp-ink; background: $pp-ink; color: #fff; span { color: #cfe3dc; } }
+        }
+    }
+    .o_membership_options { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); button { padding: 12px 14px; } }
+
+    .o_membership_panel {
+        max-width: 620px;
+        padding: 24px;
+        border: 1px solid $pp-line;
+        border-radius: 14px;
+    }
+    .o_membership_quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .o_membership_result { margin: 20px 0 0; font-size: 17px; }
+    .o_membership_actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+    button:focus-visible { outline: 3px solid rgba($pp-brass, .7); outline-offset: 2px; }
+
+    .o_membership_history {
+        margin-top: 32px;
+        overflow-x: auto;
+        table { width: 100%; }
+        td { padding: 9px 12px 9px 0; border-bottom: 1px solid $pp-line; white-space: nowrap; }
+        td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; padding-right: 0; }
+        td.plus { color: #1c7a4a; }
+    }
+
+    @include media-breakpoint-down(md) {
+        display: block;
+        overflow: auto;
+        aside { border-right: 0; max-height: 45vh; }
+        .o_membership_main { padding: 16px; overflow: visible; }
+        .o_membership_wallets > div + div { border-left: 0; border-top: 1px solid $pp-line; }
+        .o_membership_wallets > div { flex-basis: 100%; }
+    }
+}
+
+.o_membership_gate {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: auto;
+    background: #131217;
+    color: #f6efe0;
+    transition: background-color .2s;
+
+    &.yes { background: #0c5a41; }
+    &.no { background: #8b1f1b; }
+
+    .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        label { margin: 0; }
+        button { margin-left: auto; }
+    }
+    select, input, button {
+        min-height: 48px;
+        padding: 0 18px;
+        border: 1px solid rgba(#fff, .35);
+        border-radius: 10px;
+        background: rgba(#000, .2);
+        color: inherit;
+        font-size: 17px;
+        &:focus-visible { outline: 3px solid #f3d28a; outline-offset: 2px; }
+    }
+    select { width: auto; max-width: 100%; }
+    select option { color: #111; }
+    input::placeholder { color: rgba(#fff, .7); }
+
+    .middle {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 24px;
+        text-align: center;
+
+        h1 { margin: 0; color: inherit; font-size: 56px; font-weight: 600; line-height: 1.1; text-wrap: balance; }
+        p { margin: 0; font-size: 21px; }
+        img { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 4px solid rgba(#fff, .85); }
+        .answer { font-size: 26px; font-weight: 600; }
+        .plan { margin-top: 16px; }
+        .camera { margin-top: 28px; min-height: 64px; padding: 0 36px; background: #f3d28a; color: #1b1a1e; border-color: #f3d28a; font-size: 20px; font-weight: 600; }
+        form { display: flex; gap: 8px; margin-top: 16px; }
+    }
+}

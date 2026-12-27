@@ -1,0 +1,27 @@
+id,name,model_id,group_id/id,operation,domain
+access_plan_gate,plan gate,membership.plan,group_gate,r,
+access_plan_manager,plan manager,membership.plan,group_manager,ru,
+access_plan_term_gate,plan term gate,membership.plan.term,group_gate,r,
+access_plan_term_manager,plan term manager,membership.plan.term,group_manager,crud,
+access_plan_outlet_gate,plan outlet gate,membership.plan.outlet,group_gate,r,
+access_plan_outlet_manager,plan outlet manager,membership.plan.outlet,group_manager,crud,
+access_door_gate,door gate,membership.door,group_gate,r,
+access_door_manager,door manager,membership.door,group_manager,crud,
+access_member_gate,member gate,membership.member,group_gate,r,
+access_member_reception,member reception,membership.member,group_reception,cru,
+access_member_manager,member manager,membership.member,group_manager,crud,
+access_member_pos,member pos,membership.member,point_of_sale.group_pos_user,r,
+access_move_reception,move reception,membership.move,group_reception,r,
+access_membership_reception,membership reception,membership.subscription,group_reception,r,
+access_deposit_reception,deposit reception,membership.deposit,group_reception,r,
+access_move_pos,move pos,membership.move,point_of_sale.group_pos_user,r,
+access_entry_reception,entry reception,membership.entry,group_reception,r,
+rule_plan_company,plan multi-company,membership.plan,,crud,"[('company_id', 'in', company_ids)]"
+rule_plan_term_company,plan_term multi-company,membership.plan.term,,crud,"[('plan_id.company_id', 'in', company_ids)]"
+rule_plan_outlet_company,plan_outlet multi-company,membership.plan.outlet,,crud,"[('plan_id.company_id', 'in', company_ids)]"
+rule_door_company,door multi-company,membership.door,,crud,"[('company_id', 'in', company_ids)]"
+rule_member_company,member multi-company,membership.member,,crud,"[('company_id', 'in', company_ids)]"
+rule_move_company,move multi-company,membership.move,,crud,"[('company_id', 'in', company_ids)]"
+rule_membership_company,membership multi-company,membership.subscription,,crud,"[('company_id', 'in', company_ids)]"
+rule_deposit_company,deposit multi-company,membership.deposit,,crud,"[('company_id', 'in', company_ids)]"
+rule_entry_company,entry multi-company,membership.entry,,crud,"[('company_id', 'in', company_ids)]"

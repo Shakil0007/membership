@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Membership" web_icon="membership,static/description/icon.png" groups="group_gate" sequence="5"/>
+    <menuitem id="menu_desk" name="Reception" parent="menu_root" action="action_desk" groups="group_reception" sequence="10"/>
+    <menuitem id="menu_gate" name="Entrance" parent="menu_root" action="action_gate" sequence="20"/>
+    <menuitem id="menu_member" name="Guests" parent="menu_root" action="action_member" groups="group_reception" sequence="30"/>
+    <menuitem id="menu_reports" name="Reports" parent="menu_root" groups="group_reception" sequence="40"/>
+    <menuitem id="menu_balance" name="Guest Balances" parent="menu_reports" action="action_balance" sequence="10"/>
+    <menuitem id="menu_used" name="Points Used in POS" parent="menu_reports" action="action_used" sequence="20"/>
+    <menuitem id="menu_closing" name="POS Closing Reports" parent="menu_reports" action="action_closing" groups="point_of_sale.group_pos_user" sequence="30"/>
+    <menuitem id="menu_deposit" name="Deposits" parent="menu_reports" action="action_deposit" sequence="40"/>
+    <menuitem id="menu_membership" name="Ascend Memberships" parent="menu_reports" action="action_membership" sequence="50"/>
+    <menuitem id="menu_move" name="Points History" parent="menu_reports" action="action_move" sequence="60"/>
+    <menuitem id="menu_entry" name="Entry Log" parent="menu_reports" action="action_entry" sequence="70"/>
+    <menuitem id="menu_config" name="Configuration" parent="menu_root" groups="group_manager" sequence="50"/>
+    <menuitem id="menu_plan" name="Plans and Rules" parent="menu_config" action="action_plan" sequence="10"/>
+    <menuitem id="menu_door" name="Entrances and Floors" parent="menu_config" action="action_door" sequence="20"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_settings" groups="base.group_system" sequence="30"/>
+</odoo>

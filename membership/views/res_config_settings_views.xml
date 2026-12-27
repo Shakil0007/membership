@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.membership</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Membership" string="Membership" name="membership" groups="membership.group_manager">
+                    <block title="Getting started">
+                        <setting string="Run setup" help="Creates the accounts, plans and POS payment methods that are still missing. Close open POS sessions first. You can run it again at any time.">
+                            <button name="action_membership_setup" type="object" string="Run Setup" class="btn-secondary mt-2"/>
+                        </setting>
+                        <setting string="Business day" help="Orders before this hour belong to the evening before, so a late night is one visit.">
+                            <field name="membership_day_start" widget="float_time"/>
+                        </setting>
+                    </block>
+                    <block title="Accounting">
+                        <setting string="Points owed to guests" help="Deposits add to these accounts and POS payments take from them.">
+                            <div class="content-group">
+                                <div class="row mt-2"><label for="membership_black_account_id" class="col-5"/><field name="membership_black_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_ascend_account_id" class="col-5"/><field name="membership_ascend_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_regular_account_id" class="col-5"/><field name="membership_regular_account_id" class="col-7"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Income and cost" help="The Ascend fee is earned month by month over the membership.">
+                            <div class="content-group">
+                                <div class="row mt-2"><label for="membership_deferred_account_id" class="col-5"/><field name="membership_deferred_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_income_account_id" class="col-5"/><field name="membership_income_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_breakage_account_id" class="col-5"/><field name="membership_breakage_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_promo_account_id" class="col-5"/><field name="membership_promo_account_id" class="col-7"/></div>
+                                <div class="row mt-2"><label for="membership_journal_id" class="col-5"/><field name="membership_journal_id" class="col-7"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'membership', 'bin_size': False}</field>
+    </record>
+</odoo>

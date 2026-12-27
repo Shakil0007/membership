@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="page_shell">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex"/>
+                <title>Membership</title>
+                <link rel="icon" href="/membership/static/description/icon.png"/>
+                <link rel="stylesheet" href="/membership/static/src/portal/card.css"/>
+            </head>
+            <body><main><t t-out="0"/></main></body>
+        </html>
+    </template>
+
+    <template id="card_page">
+        <t t-call="membership.page_shell">
+            <h1 t-out="member.partner_id.name"/>
+            <p class="level">
+                <t t-out="member.level_name"/>
+                <t t-if="member.active_membership_id"> member until <t t-out="member.active_membership_id.end_date.strftime('%d %B %Y')"/></t>
+            </p>
+            <p t-if="member.blocked" class="notice">This card is blocked. Please ask at reception.</p>
+            <button type="button" class="card" id="card" aria-label="Turn the card over">
+                <span class="inner">
+                    <span class="face back"><t t-out="member._card_svg('back')"/></span>
+                    <span class="face front"><t t-out="member._card_svg('front')"/></span>
+                </span>
+            </button>
+            <p class="hint">Show this code at the entrance and when you pay. Tap the card to turn it over.</p>
+
+            <section t-if="member.black_state != 'none'" class="visits">
+                <h2>Black Card visits</h2>
+                <div class="dots">
+                    <span t-foreach="range(black.visits)" t-as="number" t-att-class="'dot used' if number &lt; member.visits_used else 'dot'"/>
+                    <strong><t t-out="min(member.visits_used, black.visits)"/> of <t t-out="black.visits"/> used</strong>
+                </div>
+                <p t-if="member.ready_for_ascend">You have finished your Black Card. Ask reception to welcome you to Ascend.</p>
+                <p t-elif="member.black_state == 'active'">Up to <t t-out="'{:,.0f}'.format(black.visit_limit)"/> points on each visit.</p>
+            </section>
+
+            <section>
+                <h2>Points left</h2>
+                <dl>
+                    <div t-foreach="wallets" t-as="wallet">
+                        <dt><t t-out="wallet[0]"/><small t-out="wallet[1]"/></dt>
+                        <dd t-out="'{:,.0f}'.format(wallet[2])"/>
+                    </div>
+                </dl>
+            </section>
+
+            <section t-if="history">
+                <h2>History</h2>
+                <ul>
+                    <li t-foreach="history" t-as="line">
+                        <span><t t-out="line['kind']"/><small><t t-out="line['date']"/>, <t t-out="line['wallet']"/></small></span>
+                        <b t-att-class="'plus' if line['points'] &gt; 0 else ''" t-out="'{:+,.0f}'.format(line['points'])"/>
+                    </li>
+                </ul>
+            </section>
+            <script>
+                const card = document.getElementById("card");
+                card.addEventListener("click", () => card.classList.toggle("turned"));
+                /* New deposits and payments appear by themselves. */
+                setInterval(() => { if (!document.hidden) { location.reload(); } }, 30000);
+            </script>
+        </t>
+    </template>
+
+    <template id="no_card_page">
+        <t t-call="membership.page_shell">
+            <h1>No card yet</h1>
+            <p class="level">Your Membership card is made at reception with your first deposit.</p>
+            <p><a href="/my">Back to my account</a></p>
+        </t>
+    </template>
+</odoo>

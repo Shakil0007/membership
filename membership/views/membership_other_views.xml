@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Points ledger -->
+    <record id="move_view_list" model="ir.ui.view">
+        <field name="name">membership.move.list</field>
+        <field name="model">membership.move</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="wallet" widget="badge"/>
+                <field name="kind"/>
+                <field name="pos_config_id" optional="show"/>
+                <field name="pos_session_id" optional="hide"/>
+                <field name="note"/>
+                <field name="points" sum="Net" decoration-danger="points &lt; 0" decoration-success="points &gt; 0"/>
+            </list>
+        </field>
+    </record>
+    <record id="move_view_list_used" model="ir.ui.view">
+        <field name="name">membership.move.list.used</field>
+        <field name="model">membership.move</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="wallet" widget="badge"/>
+                <field name="pos_config_id"/>
+                <field name="pos_session_id"/>
+                <field name="pos_order_id"/>
+                <field name="used" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="move_view_pivot" model="ir.ui.view">
+        <field name="name">membership.move.pivot</field>
+        <field name="model">membership.move</field>
+        <field name="arch" type="xml">
+            <pivot sample="1">
+                <field name="pos_config_id" type="row"/>
+                <field name="member_id" type="row"/>
+                <field name="wallet" type="col"/>
+                <field name="used" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="move_view_graph" model="ir.ui.view">
+        <field name="name">membership.move.graph</field>
+        <field name="model">membership.move</field>
+        <field name="arch" type="xml">
+            <graph type="bar" sample="1">
+                <field name="date" interval="day"/>
+                <field name="wallet"/>
+                <field name="used" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="move_view_search" model="ir.ui.view">
+        <field name="name">membership.move.search</field>
+        <field name="model">membership.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="pos_session_id"/>
+                <field name="note"/>
+                <filter name="used" string="Used in POS" domain="[('kind', 'in', ('spend', 'refund'))]"/>
+                <filter name="deposits" string="Deposits" domain="[('kind', '=', 'deposit')]"/>
+                <separator/>
+                <filter name="black" string="Black Card" domain="[('wallet', '=', 'black')]"/>
+                <filter name="ascend" string="Ascend" domain="[('wallet', '=', 'ascend')]"/>
+                <filter name="regular" string="Regular Wallet" domain="[('wallet', '=', 'regular')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_guest" string="Guest" context="{'group_by': 'member_id'}"/>
+                    <filter name="group_wallet" string="Wallet" context="{'group_by': 'wallet'}"/>
+                    <filter name="group_pos" string="Point of Sale" context="{'group_by': 'pos_config_id'}"/>
+                    <filter name="group_session" string="POS Session" context="{'group_by': 'pos_session_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_move" model="ir.actions.act_window">
+        <field name="name">Points History</field>
+        <field name="res_model">membership.move</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="move_view_list"/>
+    </record>
+    <record id="action_used" model="ir.actions.act_window">
+        <field name="name">Points Used in POS</field>
+        <field name="res_model">membership.move</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="domain">[('kind', 'in', ('spend', 'refund'))]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('move_view_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('move_view_list_used')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('move_view_graph')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No points used yet</p>
+            <p>When a guest pays with points in a Point of Sale, it shows here.</p>
+        </field>
+    </record>
+
+    <!-- Deposits -->
+    <record id="deposit_view_list" model="ir.ui.view">
+        <field name="name">membership.deposit.list</field>
+        <field name="model">membership.deposit</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="state == 'cancelled'">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="kind"/>
+                <field name="journal_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="points" sum="Total"/>
+                <field name="user_id" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="deposit_view_form" model="ir.ui.view">
+        <field name="name">membership.deposit.form</field>
+        <field name="model">membership.deposit</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_cancel" type="object" string="Cancel Deposit" invisible="state != 'done'"
+                            groups="membership.group_manager"
+                            confirm="The points are taken back and the journal entry is reversed. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="member_id"/>
+                            <field name="kind"/>
+                            <field name="term_id" invisible="kind != 'ascend'"/>
+                            <field name="amount"/>
+                            <field name="points"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="journal_id"/>
+                            <field name="reference"/>
+                            <field name="user_id"/>
+                            <field name="move_id" groups="account.group_account_readonly"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="deposit_view_search" model="ir.ui.view">
+        <field name="name">membership.deposit.search</field>
+        <field name="model">membership.deposit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="name"/>
+                <filter name="done" string="Received" domain="[('state', '=', 'done')]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_kind" string="For" context="{'group_by': 'kind'}"/>
+                    <filter name="group_journal" string="Paid By" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_deposit" model="ir.actions.act_window">
+        <field name="name">Deposits</field>
+        <field name="res_model">membership.deposit</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_done': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No deposits yet</p>
+            <p>Deposits are taken in Reception.</p>
+        </field>
+    </record>
+
+    <!-- Ascend memberships -->
+    <record id="membership_view_list" model="ir.ui.view">
+        <field name="name">membership.subscription.list</field>
+        <field name="model">membership.subscription</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="member_id"/>
+                <field name="from_black"/>
+                <field name="years"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="price" sum="Total"/>
+                <field name="earned_amount" sum="Total" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-warning="state == 'ready'"/>
+            </list>
+        </field>
+    </record>
+    <record id="membership_view_form" model="ir.ui.view">
+        <field name="name">membership.subscription.form</field>
+        <field name="model">membership.subscription</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header><field name="state" widget="statusbar" statusbar_visible="ready,active,expired"/></header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="member_id"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'ready'">
+                        This guest finished the Black Card. Open Reception and take the Ascend payment to start the membership.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="years"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="points"/>
+                        </group>
+                        <group>
+                            <field name="price"/>
+                            <field name="deferred_amount"/>
+                            <field name="earned_amount"/>
+                            <field name="from_black"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_membership" model="ir.actions.act_window">
+        <field name="name">Ascend Memberships</field>
+        <field name="res_model">membership.subscription</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Ascend members yet</p>
+            <p>Guests appear here by themselves after their last Black Card visit.</p>
+        </field>
+    </record>
+
+    <!-- Entry log -->
+    <record id="entry_view_list" model="ir.ui.view">
+        <field name="name">membership.entry.list</field>
+        <field name="model">membership.entry</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="not allowed">
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="door_id"/>
+                <field name="allowed"/>
+                <field name="reason"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_entry" model="ir.actions.act_window">
+        <field name="name">Entry Log</field>
+        <field name="res_model">membership.entry</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_desk" model="ir.actions.client">
+        <field name="name">Reception</field>
+        <field name="tag">membership.desk</field>
+        <field name="path">membership-reception</field>
+    </record>
+    <record id="action_gate" model="ir.actions.client">
+        <field name="name">Entrance</field>
+        <field name="tag">membership.gate</field>
+        <field name="path">membership-entrance</field>
+    </record>
+</odoo>

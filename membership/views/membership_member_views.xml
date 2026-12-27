@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="member_view_list" model="ir.ui.view">
+        <field name="name">membership.member.list</field>
+        <field name="model">membership.member</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="blocked">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="blocked" column_invisible="True"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="code_short"/>
+                <field name="level" widget="badge" decoration-warning="level == 'black'" decoration-success="level == 'ascend'"/>
+                <field name="black_points" sum="Total"/>
+                <field name="ascend_points" sum="Total"/>
+                <field name="regular_points" sum="Total"/>
+                <field name="total_points" sum="Total" decoration-bf="1"/>
+                <field name="used_points" sum="Total"/>
+                <field name="deposited" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="member_view_form" model="ir.ui.view">
+        <field name="name">membership.member.form</field>
+        <field name="model">membership.member</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_desk" type="object" string="Take a Deposit" class="btn-primary"
+                            invisible="not id or blocked" groups="membership.group_reception"/>
+                    <button name="action_open_card" type="object" string="Guest's Card Page" invisible="not id"
+                            groups="membership.group_reception"/>
+                    <button name="action_print_card" type="object" string="Print Card" invisible="not id"/>
+                    <button name="action_replace_card" type="object" string="Replace Lost Card" invisible="not id"
+                            groups="membership.group_manager"
+                            confirm="The guest gets a new QR code and the old one stops working at once. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="payments">
+                            <field name="total_points" widget="statinfo" string="Points Left"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Blocked" bg_color="text-bg-danger" invisible="not blocked"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="photo" widget="image" class="oe_avatar" readonly="1"/>
+                    <div class="oe_title">
+                        <h1><field name="partner_id" placeholder="Guest name" readonly="id"/></h1>
+                        <div><field name="code_short"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="blocked" widget="boolean_toggle" groups="membership.group_manager"/>
+                        </group>
+                        <group>
+                            <field name="level"/>
+                            <field name="black_state"/>
+                            <field name="visits_used" invisible="black_state == 'none'"/>
+                            <field name="active_membership_id" invisible="not active_membership_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="o_membership_cards" invisible="not id">
+                        <field name="card_front" readonly="1" nolabel="1"/>
+                        <field name="card_back" readonly="1" nolabel="1"/>
+                    </div>
+                    <notebook>
+                        <page string="Wallets" name="wallets">
+                            <group>
+                                <group string="Points left">
+                                    <field name="black_points"/>
+                                    <field name="ascend_points"/>
+                                    <field name="regular_points"/>
+                                </group>
+                                <group string="So far">
+                                    <field name="deposited"/>
+                                    <field name="used_points"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Points History" name="moves">
+                            <field name="move_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="wallet"/>
+                                    <field name="kind"/>
+                                    <field name="pos_config_id"/>
+                                    <field name="note"/>
+                                    <field name="points" sum="Left" decoration-danger="points &lt; 0" decoration-success="points &gt; 0"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Deposits" name="deposits">
+                            <field name="deposit_ids" readonly="1">
+                                <list>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="kind"/>
+                                    <field name="amount"/>
+                                    <field name="points"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Entries" name="entries">
+                            <field name="entry_ids" readonly="1">
+                                <list decoration-danger="not allowed">
+                                    <field name="date"/>
+                                    <field name="door_id"/>
+                                    <field name="allowed"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="member_view_search" model="ir.ui.view">
+        <field name="name">membership.member.search</field>
+        <field name="model">membership.member</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id" string="Guest" filter_domain="['|', '|', ('partner_id.name', 'ilike', self), ('partner_id.phone', 'ilike', self), ('code_short', 'ilike', self)]"/>
+                <filter name="black" string="Black Card" domain="[('black_state', '=', 'active')]"/>
+                <filter name="ready" string="Ready for Ascend" domain="[('ready_for_ascend', '=', True)]"/>
+                <filter name="ascend" string="Ascend Members" domain="[('level', '=', 'ascend')]"/>
+                <separator/>
+                <filter name="has_points" string="Has Points" domain="[('total_points', '&gt;', 0)]"/>
+                <filter name="blocked" string="Blocked" domain="[('blocked', '=', True)]"/>
+                <group>
+                    <filter name="group_level" string="Level" context="{'group_by': 'level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_member" model="ir.actions.act_window">
+        <field name="name">Guests</field>
+        <field name="res_model">membership.member</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No guests yet</p>
+            <p>Open Reception to add the first guest and take a deposit.</p>
+        </field>
+    </record>
+    <record id="action_balance" model="ir.actions.act_window">
+        <field name="name">Guest Balances</field>
+        <field name="res_model">membership.member</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_has_points': 1}</field>
+    </record>
+</odoo>

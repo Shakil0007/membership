@@ -1,0 +1,30 @@
+:root { color-scheme: dark; --ink: #f4efe4; --soft: #a9a294; --line: #2c2a2e; --gold: #e6bf73; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #111013; color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
+main { max-width: 440px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.01em; }
+h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--soft); }
+.level { margin: 4px 0 24px; color: var(--gold); }
+.notice { padding: 12px 16px; border-radius: 10px; background: #5c1f1c; }
+a { color: var(--gold); }
+.card { display: block; width: 100%; padding: 0; border: 0; background: none; perspective: 1400px; cursor: pointer; border-radius: 16px; }
+.card:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.inner { display: block; position: relative; aspect-ratio: 856 / 540; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .55)); }
+.face svg { display: block; }
+.front { transform: rotateY(180deg); }
+.turned .inner { transform: rotateY(180deg); }
+.hint { margin: 20px 0 32px; color: var(--soft); font-size: 15px; }
+section { padding: 20px 0; border-top: 1px solid var(--line); }
+section p { margin: 8px 0 0; }
+.dots { display: flex; align-items: center; gap: 10px; }
+.dots strong { margin-left: 6px; font-weight: 500; }
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--gold); }
+.dot.used { background: var(--gold); }
+dl, ul { margin: 0; padding: 0; list-style: none; }
+dl div, li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; }
+dd { margin: 0; font-size: 24px; font-variant-numeric: tabular-nums; }
+small { display: block; color: var(--soft); font-size: 14px; }
+li b { font-weight: 500; font-variant-numeric: tabular-nums; }
+li b.plus { color: #8fd6a4; }
+@media (prefers-reduced-motion: reduce) { .inner { transition: none; } }
